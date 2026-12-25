@@ -249,6 +249,19 @@ function playerFire(r, c) {
   enemyFire(line1);
 }
 
+// Theo: part 3. A click on their sea fires at that square.
+// The canvas is scaled up by CSS, so the click is mapped back to the 320 by 240 picture first.
+cv.addEventListener('click', function (e) {
+  var rect = cv.getBoundingClientRect();
+  var x = (e.clientX - rect.left - cv.clientLeft) * cv.width / cv.clientWidth;
+  var y = (e.clientY - rect.top - cv.clientTop) * cv.height / cv.clientHeight;
+  var c = Math.floor((x - RIGHT_X) / CELL);
+  var r = Math.floor((y - BOARD_Y) / CELL);
+  // Off the grid is not a shot.
+  if (c < 0 || c >= SIZE || r < 0 || r >= SIZE) return;
+  playerFire(r, c);
+});
+
 </script>
 </body>
 </html>
