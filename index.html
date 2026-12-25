@@ -70,10 +70,70 @@ function draw() {
   ctx.fillStyle = DIM;
   ctx.font = '8px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('PART 1: GRIDS. NO SHIPS YET.', 160, 232);
+  ctx.fillText('PART 2: SHIPS PLACED. FIRING COMES NEXT.', 160, 232);
 }
 
+// Theo: ship sizes, biggest first. Five ships, seventeen squares.
+var LENS = [5, 4, 3, 3, 2];
+var SHIP_COLOUR = '#9aa7b4';
+
+// A 10 by 10 grid of -1 (water). Ship squares hold the ship's number.
+function emptyGrid() {
+  var g = [];
+  for (var r = 0; r < SIZE; r++) {
+    var row = [];
+    for (var c = 0; c < SIZE; c++) row.push(-1);
+    g.push(row);
+  }
+  return g;
+}
+
+// Place every ship at random. A spot is tried until it fits with no overlap.
+// Uniform random retries, so no side gets a better layout.
+// Called once per board. After that the grid is never touched.
+function placeFleet() {
+  var g = emptyGrid();
+  for (var i = 0; i < LENS.length; i++) {
+    var len = LENS[i];
+    var placed = false;
+    while (!placed) {
+      var horiz = Math.random() < 0.5;
+      var r = Math.floor(Math.random() * SIZE);
+      var c = Math.floor(Math.random() * SIZE);
+      var fits = horiz ? (c + len <= SIZE) : (r + len <= SIZE);
+      if (!fits) continue;
+      var clear = true;
+      for (var k = 0; k < len; k++) {
+        var cell = horiz ? g[r][c + k] : g[r + k][c];
+        if (cell !== -1) clear = false;
+      }
+      if (!clear) continue;
+      for (var j = 0; j < len; j++) {
+        if (horiz) g[r][c + j] = i;
+        else g[r + j][c] = i;
+      }
+      placed = true;
+    }
+  }
+  return g;
+}
+
+// Draw our ships as grey blocks on our sea. Their ships stay hidden.
+function drawShips(g, x, y) {
+  ctx.fillStyle = SHIP_COLOUR;
+  for (var r = 0; r < SIZE; r++) {
+    for (var c = 0; c < SIZE; c++) {
+      if (g[r][c] !== -1) {
+        ctx.fillRect(x + c * CELL + 2, y + r * CELL + 2, CELL - 4, CELL - 4);
+      }
+    }
+  }
+}
+
+var mine = placeFleet();
+var theirs = placeFleet();
 draw();
+drawShips(mine, LEFT_X, BOARD_Y);
 </script>
 </body>
 </html>
