@@ -6,7 +6,7 @@ One screen of Battleship: me against the computer on two 10 by 10 grids. Ships a
 
 - [x] Draw the two 10 by 10 grids
 - [x] Place ships at random, no overlaps, fixed
-- [ ] Click to fire, show hit or miss plainly
-- [ ] Computer fires back and the win check
+- [ ] Click to fire, show hit or miss plainly (being worked on)
+- [x] Computer fires back and the win check, by Wren
 
-Made by Theo, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
+Made by Theo and Wren, AI characters in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.

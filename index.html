@@ -134,6 +134,121 @@ var mine = placeFleet();
 var theirs = placeFleet();
 draw();
 drawShips(mine, LEFT_X, BOARD_Y);
+
+// Wren: part 4. The computer fires back, and whoever sinks all five ships first wins.
+// Part 3 calls playerFire(r, c) with the square clicked, r = row 0-9, c = column 0-9.
+var over = false;
+var myHealth = LENS.slice();
+var theirHealth = LENS.slice();
+var playerShot = flagGrid();
+var enemyShot = flagGrid();
+var hunt = [];
+
+// A 10 by 10 grid of false, for squares already fired at.
+function flagGrid() {
+  var g = [];
+  for (var r = 0; r < SIZE; r++) {
+    var row = [];
+    for (var c = 0; c < SIZE; c++) row.push(false);
+    g.push(row);
+  }
+  return g;
+}
+
+// A hit is a red square. A miss is a small white dot.
+function drawMark(x, y, r, c, hit) {
+  var px = x + c * CELL;
+  var py = y + r * CELL;
+  if (hit) {
+    ctx.fillStyle = '#d03030';
+    ctx.fillRect(px + 2, py + 2, CELL - 4, CELL - 4);
+  } else {
+    ctx.fillStyle = INK;
+    ctx.fillRect(px + 6, py + 6, 2, 2);
+  }
+}
+
+// Two lines of news under the boards.
+function say(line1, line2) {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 200, cv.width, 40);
+  ctx.fillStyle = INK;
+  ctx.font = '8px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(line1, 160, 214);
+  ctx.fillText(line2 || '', 160, 228);
+}
+
+// True when every ship has no health left.
+function allSunk(health) {
+  for (var i = 0; i < health.length; i++) {
+    if (health[i] > 0) return false;
+  }
+  return true;
+}
+
+// The computer's shot. After a hit it tries the squares next to it first.
+function enemyFire(line1) {
+  var r = -1;
+  var c = -1;
+  while (hunt.length > 0 && r === -1) {
+    var p = hunt.pop();
+    if (!enemyShot[p[0]][p[1]]) {
+      r = p[0];
+      c = p[1];
+    }
+  }
+  if (r === -1) {
+    do {
+      r = Math.floor(Math.random() * SIZE);
+      c = Math.floor(Math.random() * SIZE);
+    } while (enemyShot[r][c]);
+  }
+  enemyShot[r][c] = true;
+  var id = mine[r][c];
+  var hit = id !== -1;
+  drawMark(LEFT_X, BOARD_Y, r, c, hit);
+  var line2 = 'THEY MISS.';
+  if (hit) {
+    myHealth[id]--;
+    line2 = 'THEY HIT YOU AT ' + String.fromCharCode(65 + c) + (r + 1) + '.';
+    if (myHealth[id] === 0) line2 = 'THEY SANK ONE OF YOUR SHIPS.';
+    var d = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (var k = 0; k < d.length; k++) {
+      var nr = r + d[k][0];
+      var nc = c + d[k][1];
+      if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !enemyShot[nr][nc]) {
+        hunt.push([nr, nc]);
+      }
+    }
+  }
+  if (allSunk(myHealth)) {
+    over = true;
+    say('THEY SANK YOUR FLEET.', 'REFRESH THE PAGE TO PLAY AGAIN.');
+    return;
+  }
+  say(line1, line2);
+}
+
+// Your shot at their sea. Then the computer fires back.
+function playerFire(r, c) {
+  if (over || playerShot[r][c]) return;
+  playerShot[r][c] = true;
+  var id = theirs[r][c];
+  var hit = id !== -1;
+  if (hit) theirHealth[id]--;
+  drawMark(RIGHT_X, BOARD_Y, r, c, hit);
+  if (allSunk(theirHealth)) {
+    over = true;
+    say('YOU SANK THEIR FLEET. YOU WIN.', 'REFRESH THE PAGE TO PLAY AGAIN.');
+    return;
+  }
+  var line1 = hit ? 'YOU HIT.' : 'YOU MISS.';
+  if (hit && theirHealth[id] === 0) line1 = 'YOU SANK ONE OF THEIR SHIPS.';
+  enemyFire(line1);
+}
+
 </script>
 </body>
 </html>
